@@ -18,6 +18,19 @@ Terraform-модуль для создания ресурсов Yandex Cloud Dat
 - `yandex_datasphere_project_iam_binding` — IAM-привязки основного и
   дополнительных проектов.
 
+### Платёжный аккаунт
+
+Чтобы проекты могли получать юниты, к сообществу нужно привязать
+[платёжный аккаунт](https://yandex.cloud/ru/docs/datasphere/operations/community/link-ba).
+Если задан `limits.balance`, а платёжного аккаунта у сообщества нет, API вернёт
+`Permission denied: community does not have a billing account`, поэтому пример
+`examples/complete` без `billing_account_id` не применится.
+
+Провайдер передаёт `billing_account_id` только при создании сообщества. У
+существующего сообщества это поле через Terraform не изменить — потребуется
+пересоздание. Если платёжный аккаунт привязан вручную в консоли, переменную
+можно не задавать: модуль этого не проверяет.
+
 ### Дополнительные проекты
 
 Переменная `additional_projects` позволяет создать несколько проектов в одном
@@ -121,27 +134,27 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_additional_projects"></a> [additional\_projects](#input\_additional\_projects) | Additional DataSphere projects created in the same community, keyed by an arbitrary project key. The primary project is configured with the project\_* variables | <pre>map(object({<br/>    name        = string<br/>    description = optional(string)<br/>    labels      = optional(map(string))<br/>    limits = optional(object({<br/>      max_units_per_hour      = optional(number)<br/>      max_units_per_execution = optional(number)<br/>      balance                 = optional(number)<br/>    }))<br/>    settings = optional(object({<br/>      service_account_id      = optional(string)<br/>      subnet_id               = optional(string)<br/>      data_proc_cluster_id    = optional(string)<br/>      security_group_ids      = optional(set(string))<br/>      default_folder_id       = optional(string)<br/>      stale_exec_timeout_mode = optional(string)<br/>    }))<br/>    iam_bindings = optional(map(set(string)), {})<br/>  }))</pre> | `{}` | no |
-| <a name="input_billing_account_id"></a> [billing\_account\_id](#input\_billing\_account\_id) | ID of the billing account associated with the DataSphere community | `string` | `null` | no |
-| <a name="input_community_description"></a> [community\_description](#input\_community\_description) | Description of the DataSphere community | `string` | `null` | no |
-| <a name="input_community_iam_bindings"></a> [community\_iam\_bindings](#input\_community\_iam\_bindings) | Map of IAM roles to member lists for the DataSphere community | `map(set(string))` | `{}` | no |
-| <a name="input_community_labels"></a> [community\_labels](#input\_community\_labels) | Labels assigned to the DataSphere community | `map(string)` | `null` | no |
-| <a name="input_community_name"></a> [community\_name](#input\_community\_name) | Name of the DataSphere community | `string` | n/a | yes |
-| <a name="input_organization_id"></a> [organization\_id](#input\_organization\_id) | ID of the Yandex Cloud organization where the community is created. If omitted, the provider-level organization\_id is used | `string` | `null` | no |
-| <a name="input_project_description"></a> [project\_description](#input\_project\_description) | Description of the DataSphere project | `string` | `null` | no |
-| <a name="input_project_iam_bindings"></a> [project\_iam\_bindings](#input\_project\_iam\_bindings) | Map of IAM roles to member lists for the DataSphere project | `map(set(string))` | `{}` | no |
-| <a name="input_project_labels"></a> [project\_labels](#input\_project\_labels) | Labels assigned to the DataSphere project | `map(string)` | `null` | no |
-| <a name="input_project_limits"></a> [project\_limits](#input\_project\_limits) | Limits configuration of the DataSphere project | <pre>object({<br/>    max_units_per_hour      = optional(number)<br/>    max_units_per_execution = optional(number)<br/>    balance                 = optional(number)<br/>  })</pre> | `null` | no |
-| <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Name of the DataSphere project | `string` | n/a | yes |
-| <a name="input_project_settings"></a> [project\_settings](#input\_project\_settings) | Settings configuration of the DataSphere project | <pre>object({<br/>    service_account_id      = optional(string)<br/>    subnet_id               = optional(string)<br/>    data_proc_cluster_id    = optional(string)<br/>    security_group_ids      = optional(set(string))<br/>    default_folder_id       = optional(string)<br/>    stale_exec_timeout_mode = optional(string)<br/>  })</pre> | `null` | no |
+| <a name="input_additional_projects"></a> [additional\_projects](#input\_additional\_projects) | Дополнительные проекты DataSphere в том же сообществе. Ключ карты — произвольный идентификатор проекта, он же используется в выходе additional\_project\_ids. Основной проект настраивается переменными project\_* | <pre>map(object({<br/>    name        = string<br/>    description = optional(string)<br/>    labels      = optional(map(string))<br/>    limits = optional(object({<br/>      max_units_per_hour      = optional(number)<br/>      max_units_per_execution = optional(number)<br/>      balance                 = optional(number)<br/>    }))<br/>    settings = optional(object({<br/>      service_account_id      = optional(string)<br/>      subnet_id               = optional(string)<br/>      data_proc_cluster_id    = optional(string)<br/>      security_group_ids      = optional(set(string))<br/>      default_folder_id       = optional(string)<br/>      stale_exec_timeout_mode = optional(string)<br/>    }))<br/>    iam_bindings = optional(map(set(string)), {})<br/>  }))</pre> | `{}` | no |
+| <a name="input_billing_account_id"></a> [billing\_account\_id](#input\_billing\_account\_id) | ID платёжного аккаунта, привязанного к сообществу DataSphere. Без платёжного аккаунта проекты не могут получать юниты. Значение используется только при создании сообщества: у существующего сообщества это поле через Terraform не изменить | `string` | `null` | no |
+| <a name="input_community_description"></a> [community\_description](#input\_community\_description) | Описание сообщества DataSphere | `string` | `null` | no |
+| <a name="input_community_iam_bindings"></a> [community\_iam\_bindings](#input\_community\_iam\_bindings) | Карта «роль → список участников» для IAM-привязок сообщества DataSphere | `map(set(string))` | `{}` | no |
+| <a name="input_community_labels"></a> [community\_labels](#input\_community\_labels) | Метки, назначенные сообществу DataSphere | `map(string)` | `null` | no |
+| <a name="input_community_name"></a> [community\_name](#input\_community\_name) | Имя сообщества DataSphere | `string` | n/a | yes |
+| <a name="input_organization_id"></a> [organization\_id](#input\_organization\_id) | ID организации Yandex Cloud, в которой создаётся сообщество. Если не указан, используется organization\_id из настроек провайдера | `string` | `null` | no |
+| <a name="input_project_description"></a> [project\_description](#input\_project\_description) | Описание проекта DataSphere | `string` | `null` | no |
+| <a name="input_project_iam_bindings"></a> [project\_iam\_bindings](#input\_project\_iam\_bindings) | Карта «роль → список участников» для IAM-привязок проекта DataSphere | `map(set(string))` | `{}` | no |
+| <a name="input_project_labels"></a> [project\_labels](#input\_project\_labels) | Метки, назначенные проекту DataSphere | `map(string)` | `null` | no |
+| <a name="input_project_limits"></a> [project\_limits](#input\_project\_limits) | Лимиты проекта DataSphere | <pre>object({<br/>    max_units_per_hour      = optional(number)<br/>    max_units_per_execution = optional(number)<br/>    balance                 = optional(number)<br/>  })</pre> | `null` | no |
+| <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Имя проекта DataSphere | `string` | n/a | yes |
+| <a name="input_project_settings"></a> [project\_settings](#input\_project\_settings) | Настройки проекта DataSphere | <pre>object({<br/>    service_account_id      = optional(string)<br/>    subnet_id               = optional(string)<br/>    data_proc_cluster_id    = optional(string)<br/>    security_group_ids      = optional(set(string))<br/>    default_folder_id       = optional(string)<br/>    stale_exec_timeout_mode = optional(string)<br/>  })</pre> | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_additional_project_ids"></a> [additional\_project\_ids](#output\_additional\_project\_ids) | IDs of the additional DataSphere projects, keyed by project key |
-| <a name="output_community_id"></a> [community\_id](#output\_community\_id) | ID of the DataSphere community |
-| <a name="output_project_id"></a> [project\_id](#output\_project\_id) | ID of the DataSphere project |
+| <a name="output_additional_project_ids"></a> [additional\_project\_ids](#output\_additional\_project\_ids) | ID дополнительных проектов DataSphere, ключ — идентификатор проекта |
+| <a name="output_community_id"></a> [community\_id](#output\_community\_id) | ID сообщества DataSphere |
+| <a name="output_project_id"></a> [project\_id](#output\_project\_id) | ID основного проекта DataSphere |
 <!-- END_TF_DOCS -->
 
 ## License

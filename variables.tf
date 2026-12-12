@@ -1,51 +1,51 @@
 variable "community_name" {
-  description = "Name of the DataSphere community"
+  description = "Имя сообщества DataSphere"
   type        = string
 }
 
 variable "community_description" {
-  description = "Description of the DataSphere community"
+  description = "Описание сообщества DataSphere"
   type        = string
   default     = null
 }
 
 variable "community_labels" {
-  description = "Labels assigned to the DataSphere community"
+  description = "Метки, назначенные сообществу DataSphere"
   type        = map(string)
   default     = null
 }
 
 variable "organization_id" {
-  description = "ID of the Yandex Cloud organization where the community is created. If omitted, the provider-level organization_id is used"
+  description = "ID организации Yandex Cloud, в которой создаётся сообщество. Если не указан, используется organization_id из настроек провайдера"
   type        = string
   default     = null
 }
 
 variable "billing_account_id" {
-  description = "ID of the billing account associated with the DataSphere community"
+  description = "ID платёжного аккаунта, привязанного к сообществу DataSphere. Без платёжного аккаунта проекты не могут получать юниты. Значение используется только при создании сообщества: у существующего сообщества это поле через Terraform не изменить"
   type        = string
   default     = null
 }
 
 variable "project_name" {
-  description = "Name of the DataSphere project"
+  description = "Имя проекта DataSphere"
   type        = string
 }
 
 variable "project_description" {
-  description = "Description of the DataSphere project"
+  description = "Описание проекта DataSphere"
   type        = string
   default     = null
 }
 
 variable "project_labels" {
-  description = "Labels assigned to the DataSphere project"
+  description = "Метки, назначенные проекту DataSphere"
   type        = map(string)
   default     = null
 }
 
 variable "project_limits" {
-  description = "Limits configuration of the DataSphere project"
+  description = "Лимиты проекта DataSphere"
   type = object({
     max_units_per_hour      = optional(number)
     max_units_per_execution = optional(number)
@@ -55,7 +55,7 @@ variable "project_limits" {
 }
 
 variable "project_settings" {
-  description = "Settings configuration of the DataSphere project"
+  description = "Настройки проекта DataSphere"
   type = object({
     service_account_id      = optional(string)
     subnet_id               = optional(string)
@@ -68,7 +68,7 @@ variable "project_settings" {
 }
 
 variable "additional_projects" {
-  description = "Additional DataSphere projects created in the same community, keyed by an arbitrary project key. The primary project is configured with the project_* variables"
+  description = "Дополнительные проекты DataSphere в том же сообществе. Ключ карты — произвольный идентификатор проекта, он же используется в выходе additional_project_ids. Основной проект настраивается переменными project_*"
   type = map(object({
     name        = string
     description = optional(string)
@@ -92,13 +92,13 @@ variable "additional_projects" {
 }
 
 variable "community_iam_bindings" {
-  description = "Map of IAM roles to member lists for the DataSphere community"
+  description = "Карта «роль → список участников» для IAM-привязок сообщества DataSphere"
   type        = map(set(string))
   default     = {}
 }
 
 variable "project_iam_bindings" {
-  description = "Map of IAM roles to member lists for the DataSphere project"
+  description = "Карта «роль → список участников» для IAM-привязок проекта DataSphere"
   type        = map(set(string))
   default     = {}
 }
