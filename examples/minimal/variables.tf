@@ -1,23 +1,23 @@
 variable "cloud_id" {
-  description = "Yandex Cloud ID"
+  description = "ID облака Yandex Cloud"
   type        = string
   default     = null
 }
 
 variable "folder_id" {
-  description = "Yandex Cloud folder ID"
+  description = "ID каталога Yandex Cloud"
   type        = string
   default     = null
 }
 
 variable "organization_id" {
-  description = "Yandex Cloud organization ID"
+  description = "ID организации Yandex Cloud"
   type        = string
   default     = null
 }
 
 variable "billing_account_id" {
-  description = "Yandex Cloud billing account ID"
+  description = "ID платёжного аккаунта, привязываемого к сообществу DataSphere"
   type        = string
   default     = null
 }
